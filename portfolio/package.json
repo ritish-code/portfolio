@@ -1,0 +1,14 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "bun run build:ng && cd apps/host && bun run dev",
+    "build:ng": "cd apps/ng-lab && bun run build && cd ../.. && node scripts/copy-ng-lab.mjs",
+    "build": "bun run build:ng && cd apps/host && bun run build",
+    "preview": "cd apps/host && bun run preview"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}
