@@ -1,0 +1,10 @@
+// Cloudflare deploy config: serves the built static site, no server code.
+// `name` must match the Worker/project name shown in your Cloudflare dashboard.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "portfolio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./apps/host/dist"
+  }
+}
