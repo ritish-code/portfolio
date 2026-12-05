@@ -78,8 +78,6 @@ export default function TimeMachine({ reduced }: { reduced: boolean }) {
     <Lab
       id="timemachine"
       title="Angular 7 → 15 time machine"
-      tag="Migration"
-      desc="I migrated a core enterprise dashboard across eight major versions. Each stop shows what changed in the code."
     >
       <div ref={ref} className="tm">
         <div className="tm-controls">
@@ -87,7 +85,7 @@ export default function TimeMachine({ reduced }: { reduced: boolean }) {
             {playing ? '❚❚ Pause' : '▶ Play'}
           </button>
           <span className="dim mono tm-hint">
-            {playing ? 'Auto-playing · tap a version or drag the slider to explore' : 'Paused · drag the slider → or tap a version'}
+            {playing ? 'Auto-playing · tap a version' : 'Paused · drag or tap a version'}
           </span>
         </div>
 

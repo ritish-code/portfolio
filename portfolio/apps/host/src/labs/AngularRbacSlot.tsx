@@ -49,8 +49,6 @@ export default function AngularRbacSlot() {
     <Lab
       id="rbac"
       title="RBAC live graph"
-      tag="Angular inside React"
-      desc="Pick a role and its permissions light up. Change one and the menu re-renders live, the same flow I built over GraphQL subscriptions. This panel is a separate Angular app (signals, standalone, Angular Elements) loaded into this React page only when you scroll here."
     >
       <div ref={host} className="ng-host">
         <span className="ng-badge mono" aria-hidden="true">⬢ Angular · running inside React</span>

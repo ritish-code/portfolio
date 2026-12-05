@@ -29,12 +29,7 @@ export default function Contact({ reduced }: { reduced: boolean }) {
   }, [reduced]);
 
   return (
-    <section className="chapter contact" id="contact" aria-labelledby="contact-title">
-      <div className="wrap">
-        <header className="chapter-head">
-          <span className="chapter-period">End of scroll</span>
-          <h2 className="chapter-title" id="contact-title">Let&rsquo;s build something.</h2>
-        </header>
+    <div className="contact" id="contact">
         <div ref={ref} className="terminal" role="log" aria-label="Terminal">
           <div className="terminal-bar" aria-hidden="true"><span /><span /><span /></div>
           <div className="terminal-body mono">
@@ -52,8 +47,6 @@ export default function Contact({ reduced }: { reduced: boolean }) {
           <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
           {profile.resumeUrl && <a className="btn" href={profile.resumeUrl} download>Résumé (PDF)</a>}
         </div>
-        <p className="dim mono footer-note">Built with React, Three.js, GSAP and one Angular micro-frontend. Hosted free on Cloudflare Pages.</p>
-      </div>
-    </section>
+    </div>
   );
 }

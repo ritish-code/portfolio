@@ -121,14 +121,12 @@ export default function BundleDiet({ reduced }: { reduced: boolean }) {
     <Lab
       id="diet"
       title="Bundle diet"
-      tag="Build performance"
-      desc="The real outcome: initial build cut from 10MB to about 4MB. Each box is a chunk of the bundle, sized by weight. The module breakdown is illustrative."
     >
       <div ref={ref}>
       <StepGuide
-        steps={['Tick an optimisation on the left', 'Watch the boxes and total shrink']}
+        steps={['Tick an optimisation', 'Watch the bundle shrink']}
         current={allOn ? 2 : on.size > 0 ? 1 : 0}
-        status={demo ? '▶ Auto demo applying optimisations · tap one to take over' : allOn ? '✓ 10MB → ~4MB. Untick one to see its cost' : 'Your turn'}
+        status={demo ? 'auto demo' : allOn ? '✓ 10MB → ~4MB' : 'your turn'}
         onReplay={demo ? undefined : () => void runDemo()}
         replayLabel="▶ Replay from 10MB"
       />

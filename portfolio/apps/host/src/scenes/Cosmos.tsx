@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { scrollState } from '../hooks/useSmoothScroll';
 
-// The name is a static, crisp particle field: it assembles once, then scatters on scroll.
+// Boot logo: the name assembles from particles, holds, then scatters into the wallpaper starfield.
 // No cursor repulsion or wobble, so every letter keeps its shape.
 const vertex = /* glsl */ `
   attribute vec3 aTarget;
@@ -32,10 +31,10 @@ const fragment = /* glsl */ `
   void main() {
     vec2 c = gl_PointCoord - 0.5;
     float a = smoothstep(0.5, 0.15, length(c));
-    vec3 teal = vec3(0.37, 0.95, 0.84);
-    vec3 violet = vec3(0.61, 0.48, 1.0);
-    vec3 white = vec3(0.95, 0.95, 1.0);
-    vec3 col = mix(mix(teal, violet, vSeed), white, 0.35 + (1.0 - vMix) * 0.4);
+    vec3 lime = vec3(0.78, 0.94, 0.24);
+    vec3 warm = vec3(1.0, 0.42, 0.24);
+    vec3 paper = vec3(0.95, 0.94, 0.9);
+    vec3 col = mix(mix(lime, warm, step(0.86, vSeed)), paper, 0.45 + (1.0 - vMix) * 0.4);
     gl_FragColor = vec4(col, a * (0.45 + 0.55 * vMix));
   }
 `;
@@ -52,7 +51,7 @@ function sampleText(text: string, maxCount: number, width: number): Float32Array
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '700 200px "Space Grotesk", system-ui, sans-serif';
+  ctx.font = '800 200px "Bricolage Grotesque", system-ui, sans-serif';
   ctx.fillText(text, W / 2, H / 2);
   const data = ctx.getImageData(0, 0, W, H).data;
 
@@ -80,16 +79,16 @@ function sampleText(text: string, maxCount: number, width: number): Float32Array
   return out;
 }
 
-function NameParticles({ count, reduced }: { count: number; reduced: boolean }) {
+function NameParticles({ count, reduced, formed }: { count: number; reduced: boolean; formed: boolean }) {
   const { viewport } = useThree();
   const mat = useRef<THREE.ShaderMaterial>(null);
-  const form = useRef(reduced ? 1 : 0);
+  const form = useRef(0);
 
   // Wait for the display font, otherwise the name is sampled from a fallback font.
   const [fontReady, setFontReady] = useState(false);
   useEffect(() => {
     let alive = true;
-    document.fonts.load('700 200px "Space Grotesk"').catch(() => undefined).finally(() => alive && setFontReady(true));
+    document.fonts.load('800 200px "Bricolage Grotesque"').catch(() => undefined).finally(() => alive && setFontReady(true));
     return () => { alive = false; };
   }, []);
 
@@ -132,11 +131,13 @@ function NameParticles({ count, reduced }: { count: number; reduced: boolean }) 
   useFrame((state, dt) => {
     const m = mat.current;
     if (!m) return;
-    // Intro: assemble over ~2s. Then scrolling the first ~10% of the page scatters it.
-    const intro = reduced ? 1 : Math.min(state.clock.elapsedTime / 2, 1);
-    const scrollOut = 1 - Math.min(scrollState.progress / 0.1, 1);
-    const goal = easeInOut(intro) * scrollOut;
-    form.current += (goal - form.current) * Math.min(dt * 4, 1);
+    // Boot: assemble over ~2s while `formed`; once booted, scatter out into the starfield.
+    if (reduced) {
+      form.current = formed ? 1 : 0;
+    } else {
+      const goal = formed ? easeInOut(Math.min(state.clock.elapsedTime / 2, 1)) : 0;
+      form.current += (goal - form.current) * Math.min(dt * (formed ? 4 : 2.2), 1);
+    }
     m.uniforms.uForm.value = form.current;
   });
 
@@ -155,7 +156,7 @@ function NameParticles({ count, reduced }: { count: number; reduced: boolean }) 
   );
 }
 
-function Stars({ count }: { count: number }) {
+function Stars({ count, reduced }: { count: number; reduced: boolean }) {
   const ref = useRef<THREE.Points>(null);
   const geometry = useMemo(() => {
     const pos = new Float32Array(count * 3);
@@ -169,16 +170,17 @@ function Stars({ count }: { count: number }) {
     return g;
   }, [count]);
 
-  useFrame(() => {
+  useFrame((state) => {
     const p = ref.current;
-    if (!p) return;
-    // fly forward through the field as the page scrolls
-    p.position.z = scrollState.progress * 40;
+    if (!p || reduced) return;
+    // a slow drift so the wallpaper feels alive without pulling focus
+    p.rotation.z = state.clock.elapsedTime * 0.006;
+    p.position.y = Math.sin(state.clock.elapsedTime * 0.05) * 0.6;
   });
 
   return (
     <points ref={ref} geometry={geometry}>
-      <pointsMaterial size={0.06} color="#cfd2ff" transparent opacity={0.7} sizeAttenuation depthWrite={false} />
+      <pointsMaterial size={0.06} color="#e9e4d7" transparent opacity={0.7} sizeAttenuation depthWrite={false} />
     </points>
   );
 }
@@ -187,7 +189,7 @@ function easeInOut(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-export default function Cosmos({ reduced, lite }: { reduced: boolean; lite: boolean }) {
+export default function Cosmos({ reduced, lite, formed }: { reduced: boolean; lite: boolean; formed: boolean }) {
   return (
     <Canvas
       className="bg-canvas"
@@ -198,8 +200,8 @@ export default function Cosmos({ reduced, lite }: { reduced: boolean; lite: bool
       gl={{ antialias: false, powerPreference: 'high-performance' }}
       aria-hidden="true"
     >
-      <Stars count={lite ? 700 : 1800} />
-      <NameParticles count={lite ? 4500 : 9000} reduced={reduced} />
+      <Stars count={lite ? 700 : 1800} reduced={reduced} />
+      <NameParticles count={lite ? 4500 : 9000} reduced={reduced} formed={formed} />
     </Canvas>
   );
 }

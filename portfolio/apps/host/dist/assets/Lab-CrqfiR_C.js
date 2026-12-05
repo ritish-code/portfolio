@@ -1,0 +1,1 @@
+import{o as e}from"./index-CHSSSHLk.js";var t=e();function n({id:e,title:n,children:r}){return(0,t.jsx)(`article`,{className:`lab`,id:`lab-${e}`,"data-lab":e,"aria-label":n,children:r})}export{n as t};

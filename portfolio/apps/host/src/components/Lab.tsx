@@ -2,20 +2,14 @@ import type { ReactNode } from 'react';
 
 interface Props {
   id: string;
+  /** Accessible name; the visible title and description live in the window chrome (see os/apps.ts). */
   title: string;
-  tag: string;
-  desc: string;
   children: ReactNode;
 }
 
-export default function Lab({ id, title, tag, desc, children }: Props) {
+export default function Lab({ id, title, children }: Props) {
   return (
-    <article className="lab" id={`lab-${id}`} data-lab={id} aria-labelledby={`lab-${id}-title`}>
-      <div className="lab-head">
-        <h3 className="lab-title" id={`lab-${id}-title`}>{title}</h3>
-        <span className="lab-tag">{tag}</span>
-      </div>
-      <p className="lab-desc">{desc}</p>
+    <article className="lab" id={`lab-${id}`} data-lab={id} aria-label={title}>
       {children}
     </article>
   );

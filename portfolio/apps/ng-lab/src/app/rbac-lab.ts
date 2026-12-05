@@ -23,18 +23,11 @@ const PERMS: { id: Perm; menu: string; icon: string }[] = [
   encapsulation: ViewEncapsulation.ShadowDom,
   template: `
     <div class="lab">
-      <div class="guide">
-        <ol>
-          @for (s of steps; track s; let k = $index) {
-            <li [class.done]="k < step()" [class.now]="k === step()">
-              <span class="num">{{ k < step() ? '✓' : k + 1 }}</span>{{ s }}
-            </li>
-          }
-        </ol>
-        <div class="meta">
-          <span class="status">{{ demo() ? '▶ Auto demo · tap anything to take over' : step() >= 3 ? '✓ Live permissions, no reload' : 'Your turn' }}</span>
-          @if (!demo()) { <button class="replay" (click)="startDemo()">▶ Watch demo</button> }
-        </div>
+      <div class="hint-bar" [class.done]="step() >= 3">
+        <span class="hnum" aria-hidden="true">{{ step() >= 3 ? '✓' : step() + 1 }}</span>
+        <span class="htext">{{ step() >= 3 ? 'Live permissions, no reload' : steps[step()] }}</span>
+        <span class="status" role="status">{{ demo() ? 'auto demo' : step() >= 3 ? 'done' : 'your turn' }}</span>
+        @if (!demo()) { <button class="replay" (click)="startDemo()" aria-label="Replay demo">▶</button> }
       </div>
 
       <div class="roles" role="radiogroup" aria-label="Role" [class.pulse]="!demo() && step() === 0">
@@ -75,62 +68,58 @@ const PERMS: { id: Perm; menu: string; icon: string }[] = [
         @for (l of log(); track l.at) {
           <div><span class="sub">subscription ▸</span> {{ l.role }} {{ l.granted ? '+' : '−' }} {{ l.perm }}</div>
         }
-        @if (!log().length && !pending()) { <div class="hint">Tap a circle on the right to grant or revoke that permission.</div> }
+        @if (!log().length && !pending()) { <div class="hint">tap a circle to grant or revoke it</div> }
       </div>
     </div>
   `,
   styles: `
-    :host { display: block; font-family: 'Space Grotesk', system-ui, sans-serif; color: #ecebf5; }
+    :host { display: block; font-family: 'Bricolage Grotesque', system-ui, sans-serif; color: #f0ece2; }
     button { font: inherit; color: inherit; }
-    .guide { margin-bottom: 14px; }
-    .guide ol { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: #9a98b0; }
-    .guide li { display: flex; align-items: center; gap: 8px; transition: color .3s; }
-    .guide li.now { color: #ecebf5; }
-    .guide li.done { color: #5ef28a; }
-    .num { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 600 11px 'JetBrains Mono', monospace;
-      border: 1px solid rgba(255,255,255,.15); flex: none; }
-    li.now .num { border-color: #ff6b8b; color: #ff6b8b; box-shadow: 0 0 0 0 rgba(255,107,139,.6); animation: ping 1.4s infinite; }
-    li.done .num { border-color: #5ef28a; }
-    @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(255,107,139,0); } 100% { box-shadow: 0 0 0 0 rgba(255,107,139,0); } }
-    .meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 12px 'JetBrains Mono', monospace; }
-    .status { color: #ffb547; }
-    .replay { border: 1px solid rgba(255,255,255,.12); background: transparent; border-radius: 10px; padding: 6px 12px; min-height: 36px; cursor: pointer; font: 12px 'JetBrains Mono', monospace; }
-    .replay:hover { border-color: #ff6b8b; }
+    .hint-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 6px 6px 6px 8px; min-height: 44px;
+      border-radius: 999px; background: #1b1d23; border: 1px solid rgba(255,255,255,.1); font-size: 14px; }
+    .hnum { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none;
+      font: 700 12px 'JetBrains Mono', monospace; background: #c8f03c; color: #12140a; animation: ping 1.6s infinite; }
+    .hint-bar.done .hnum { animation: none; background: #8be39b; }
+    @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(200,240,60,.6); } 70% { box-shadow: 0 0 0 8px rgba(200,240,60,0); } 100% { box-shadow: 0 0 0 0 rgba(200,240,60,0); } }
+    .htext { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status { font: 11px 'JetBrains Mono', monospace; color: #8f8c84; white-space: nowrap; }
+    .replay { width: 32px; height: 32px; flex: none; border: 1px solid rgba(255,255,255,.14); background: transparent; border-radius: 50%; cursor: pointer; font-size: 11px; }
+    .replay:hover { border-color: #c8f03c; }
     .roles.pulse button:not(.on) { animation: nudge 1.6s ease-in-out infinite; }
-    @keyframes nudge { 50% { border-color: rgba(255,107,139,.7); } }
+    @keyframes nudge { 50% { border-color: rgba(255,106,61,.7); } }
     .graph.hint .perm circle { animation: glow 1.4s ease-in-out infinite; }
-    @keyframes glow { 50% { stroke: #ff6b8b; stroke-width: 2.5; } }
+    @keyframes glow { 50% { stroke: #ff6a3d; stroke-width: 2.5; } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
     .roles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .roles button {
       border: 1px solid rgba(255,255,255,.1); background: transparent; border-radius: 999px;
-      padding: 6px 14px; min-height: 36px; cursor: pointer; font-size: 13px; color: #9a98b0;
+      padding: 6px 14px; min-height: 36px; cursor: pointer; font-size: 13px; color: #8f8c84;
       transition: all .25s;
     }
-    .roles button.on { border-color: #ff6b8b; color: #ff6b8b; background: rgba(221,0,49,.1); }
+    .roles button.on { border-color: #ff6a3d; color: #ff6a3d; background: rgba(255,106,61,.12); }
     .body { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; align-items: start; }
     @media (max-width: 520px) { .body { grid-template-columns: 1fr; } }
     .graph { width: 100%; height: auto; }
-    .hub circle { fill: rgba(255,107,139,.15); stroke: #ff6b8b; }
-    .hub text { fill: #ff6b8b; font: 600 13px 'JetBrains Mono', monospace; }
+    .hub circle { fill: rgba(255,106,61,.15); stroke: #ff6a3d; }
+    .hub text { fill: #ff6a3d; font: 600 13px 'JetBrains Mono', monospace; }
     .edge { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 1.2; stroke-dasharray: 260; stroke-dashoffset: 0; transition: stroke .35s; }
-    .edge.lit { stroke: #5ef2d6; stroke-width: 1.8; animation: draw .6s ease-out; }
+    .edge.lit { stroke: #c8f03c; stroke-width: 1.8; animation: draw .6s ease-out; }
     @keyframes draw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
     .perm { cursor: pointer; outline: none; }
-    .perm circle { fill: #10101a; stroke: rgba(255,255,255,.2); transition: all .3s; }
-    .perm.lit circle { fill: #5ef2d6; stroke: #5ef2d6; filter: drop-shadow(0 0 6px #5ef2d6); }
+    .perm circle { fill: #1b1d23; stroke: rgba(255,255,255,.2); transition: all .3s; }
+    .perm.lit circle { fill: #c8f03c; stroke: #c8f03c; filter: drop-shadow(0 0 6px #c8f03c); }
     .perm:focus-visible circle { stroke: #fff; stroke-width: 2; }
-    .perm text { fill: #9a98b0; font: 10px 'JetBrains Mono', monospace; transition: fill .3s; }
-    .perm.lit text { fill: #ecebf5; }
-    .menu { border: 1px solid rgba(255,255,255,.09); border-radius: 12px; padding: 10px; background: #0a0a12; min-height: 180px; }
-    .menu-head { font: 11px 'JetBrains Mono', monospace; color: #9a98b0; margin-bottom: 8px; letter-spacing: .1em; text-transform: uppercase; }
+    .perm text { fill: #8f8c84; font: 10px 'JetBrains Mono', monospace; transition: fill .3s; }
+    .perm.lit text { fill: #f0ece2; }
+    .menu { border: 1px solid rgba(255,255,255,.09); border-radius: 12px; padding: 10px; background: #0b0c0f; min-height: 180px; }
+    .menu-head { font: 11px 'JetBrains Mono', monospace; color: #8f8c84; margin-bottom: 8px; letter-spacing: .1em; text-transform: uppercase; }
     .item { padding: 7px 10px; border-radius: 8px; font-size: 13px; animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
     .item:hover { background: rgba(255,255,255,.04); }
-    .none { font-size: 13px; color: #ff5d7a; }
+    .none { font-size: 13px; color: #ff6a3d; }
     @keyframes pop { from { opacity: 0; transform: translateX(-10px) scale(.96); } }
-    .log { margin-top: 12px; font: 12px 'JetBrains Mono', monospace; color: #9a98b0; display: grid; gap: 4px; min-height: 64px; }
-    .sub { color: #9b7bff; }
-    .pending { color: #ffb547; }
+    .log { margin-top: 12px; font: 12px 'JetBrains Mono', monospace; color: #8f8c84; display: grid; gap: 4px; min-height: 64px; }
+    .sub { color: #8fb4ff; }
+    .pending { color: #ffbf5a; }
     .hint { opacity: .8; }
   `,
 })

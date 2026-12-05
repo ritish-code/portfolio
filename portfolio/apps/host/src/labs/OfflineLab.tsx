@@ -99,14 +99,12 @@ export default function OfflineLab({ reduced }: { reduced: boolean }) {
     <Lab
       id="offline"
       title="Offline lab"
-      tag="IndexedDB · offline-first"
-      desc="Field reps lose signal all the time. Data captured offline is saved on the device and syncs itself when the network returns. The queue is real IndexedDB (reload while offline and it survives); the network switch is simulated."
     >
       <div ref={ref}>
         <StepGuide
           steps={steps}
           current={current}
-          status={demo ? '▶ Auto demo playing · tap any button to take over' : current === 3 ? '✓ Synced. Try it again yourself' : 'Your turn'}
+          status={demo ? 'auto demo' : current === 3 ? '✓ synced' : 'your turn'}
           onReplay={demo ? undefined : () => void runDemo()}
         />
 
@@ -124,7 +122,7 @@ export default function OfflineLab({ reduced }: { reduced: boolean }) {
         <LayoutGroup>
           <div className="offline-grid">
             <div className="offline-col">
-              <div className="offline-col-head mono">📱 device queue <span className="dim">({queue.length})</span></div>
+              <div className="offline-col-head mono">device queue <span className="dim">({queue.length})</span></div>
               <AnimatePresence>
                 {queue.map((it) => (
                   <motion.div key={it.id} layoutId={`up-${it.id}`} className="upload pending"
@@ -142,7 +140,7 @@ export default function OfflineLab({ reduced }: { reduced: boolean }) {
             </div>
 
             <div className="offline-col">
-              <div className="offline-col-head mono">☁️ server <span className="dim">(latest)</span></div>
+              <div className="offline-col-head mono">server <span className="dim">(latest)</span></div>
               <AnimatePresence>
                 {server.map((it) => (
                   <motion.div key={it.id} layoutId={`up-${it.id}`} className="upload done"

@@ -106,13 +106,13 @@ function Sphere({ lit }: { lit: number }) {
     <group ref={group}>
       <mesh>
         <sphereGeometry args={[R * 0.99, 64, 64]} />
-        <meshBasicMaterial color="#0b0b16" />
+        <meshBasicMaterial color="#121317" />
       </mesh>
       <points geometry={dots.ocean}>
-        <pointsMaterial size={0.012} color="#2c2a48" sizeAttenuation />
+        <pointsMaterial size={0.012} color="#2c2f37" sizeAttenuation />
       </points>
       <points geometry={dots.land}>
-        <pointsMaterial size={0.028} color="#8a86c8" sizeAttenuation />
+        <pointsMaterial size={0.028} color="#cfc9b8" sizeAttenuation />
       </points>
       {pins.map((p, i) => <Pin key={countries[i].name} pos={p} on={i < lit} />)}
     </group>
@@ -139,17 +139,17 @@ function Pin({ pos, on }: { pos: THREE.Vector3; on: boolean }) {
     <group>
       <mesh position={pos}>
         <sphereGeometry args={[on ? 0.035 : 0.02, 12, 12]} />
-        <meshBasicMaterial color={on ? '#5ef2d6' : '#3b3956'} />
+        <meshBasicMaterial color={on ? '#c8f03c' : '#3a3d45'} />
       </mesh>
       {on && (
         <mesh position={beam} quaternion={beamQuat}>
           <cylinderGeometry args={[0.005, 0.005, 0.22, 6]} />
-          <meshBasicMaterial color="#5ef2d6" transparent opacity={0.7} />
+          <meshBasicMaterial color="#c8f03c" transparent opacity={0.7} />
         </mesh>
       )}
       <mesh ref={ring} position={pos} quaternion={quat}>
         <ringGeometry args={[0.04, 0.052, 32]} />
-        <meshBasicMaterial color="#5ef2d6" transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} />
+        <meshBasicMaterial color="#c8f03c" transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
     </group>
   );

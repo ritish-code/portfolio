@@ -40,10 +40,11 @@ To run the smoke test with an already-installed Chromium, set `CHROME_PATH` to i
 2. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, then pick the repo.
 3. Build settings:
    - Build command: `bun install && bun run build`
-   - Build output directory: `apps/host/dist`
-   - Environment variable: `BUN_VERSION` = `1.3.13`
-4. Deploy. You get `https://<project>.pages.dev`, and every push to `main` redeploys. A custom domain is optional and also free.
+   - Deploy command (Workers flow): `npx wrangler deploy`. It reads `wrangler.jsonc`, which points at `apps/host/dist`.
+   - Build output directory (classic Pages flow): `apps/host/dist`
+4. Deploy. Every push to `main` redeploys.
 
+`wrangler.jsonc` is required for `wrangler deploy`. Without it, wrangler tries to auto-detect the app at the workspace root and fails. Its `name` must match the Worker name in the Cloudflare dashboard.
 `apps/host/public/_headers` sets long-lived caching for hashed assets.
 
 Vercel and Netlify work with the same build command and output directory.

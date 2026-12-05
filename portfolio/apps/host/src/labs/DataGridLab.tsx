@@ -114,14 +114,12 @@ export default function DataGridLab({ reduced }: { reduced: boolean }) {
     <Lab
       id="grid"
       title="Data Grid playground"
-      tag="Reusable · type-safe"
-      desc="A grid I built once and reused across 5+ client projects. Column keys are type-checked against the row type, so a typo fails at build time."
     >
       <div ref={ref}>
         <StepGuide
           steps={guideSteps.map((g) => g.label)}
           current={current}
-          status={demo ? '▶ Auto demo · type or click anything to take over' : current === guideSteps.length ? '✓ That is the whole API' : 'Your turn'}
+          status={demo ? 'auto demo' : current === guideSteps.length ? '✓ that is the whole API' : 'your turn'}
           onReplay={demo ? undefined : () => void runDemo()}
         />
         <DataGrid<Order>

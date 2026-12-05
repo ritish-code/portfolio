@@ -99,13 +99,11 @@ export default function WorkerRace() {
     <Lab
       id="race"
       title="Worker race"
-      tag="Web Workers"
-      desc="The same blur + quantise pass (a stand-in for compress-before-upload) runs on the main thread or in a Web Worker. Keep your eye on the spinning orb and the frame graph."
     >
       <StepGuide
-        steps={['Run on the main thread: the orb freezes', 'Run in the Web Worker: the orb keeps gliding']}
+        steps={['Run ① on the main thread, watch the orb', 'Now run ② in the Web Worker']}
         current={current}
-        status={running ? (running === 'main' ? '⏸ Main thread blocked, nothing can animate' : '⚙ Worker busy, page stays smooth') : current === 2 ? '✓ Compare the worst-frame times below' : 'Your turn'}
+        status={running ? (running === 'main' ? 'main thread blocked' : 'worker busy, still smooth') : current === 2 ? '✓ compare worst frames' : 'your turn'}
         onReplay={running ? undefined : () => void demo()}
       />
       <div className="race">
@@ -161,7 +159,7 @@ function drawGraph(canvas: HTMLCanvasElement | null, f: number[]): void {
   const bw = w / 160;
   f.forEach((dt, i) => {
     const v = Math.min(dt, 120);
-    ctx.fillStyle = dt > 50 ? '#ff5d7a' : dt > 20 ? '#ffb547' : '#5ef2d6';
+    ctx.fillStyle = dt > 50 ? '#ff6a3d' : dt > 20 ? '#ffbf5a' : '#c8f03c';
     ctx.fillRect(i * bw, h - (v / 120) * h, Math.max(bw - 0.5, 1), (v / 120) * h);
   });
 }
